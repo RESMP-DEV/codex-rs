@@ -1,0 +1,8 @@
+/home/kearm/AlphaHENG/contrib/codex-rs/target/debug/deps/tree_sitter_go-3521e895c7d5e96c.d: /home/kearm/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tree-sitter-go-0.23.4/bindings/rust/lib.rs /home/kearm/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tree-sitter-go-0.23.4/bindings/rust/../../src/node-types.json /home/kearm/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tree-sitter-go-0.23.4/bindings/rust/../../queries/highlights.scm /home/kearm/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tree-sitter-go-0.23.4/bindings/rust/../../queries/tags.scm
+
+/home/kearm/AlphaHENG/contrib/codex-rs/target/debug/deps/libtree_sitter_go-3521e895c7d5e96c.rmeta: /home/kearm/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tree-sitter-go-0.23.4/bindings/rust/lib.rs /home/kearm/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tree-sitter-go-0.23.4/bindings/rust/../../src/node-types.json /home/kearm/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tree-sitter-go-0.23.4/bindings/rust/../../queries/highlights.scm /home/kearm/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tree-sitter-go-0.23.4/bindings/rust/../../queries/tags.scm
+
+/home/kearm/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tree-sitter-go-0.23.4/bindings/rust/lib.rs:
+/home/kearm/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tree-sitter-go-0.23.4/bindings/rust/../../src/node-types.json:
+/home/kearm/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tree-sitter-go-0.23.4/bindings/rust/../../queries/highlights.scm:
+/home/kearm/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tree-sitter-go-0.23.4/bindings/rust/../../queries/tags.scm:
