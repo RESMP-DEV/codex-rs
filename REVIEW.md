@@ -1,50 +1,36 @@
-# Review guidance for RESMP-DEV/codex-rs
+<!-- openrabbit:review-template v1 -->
+# Review rules for RESMP-DEV/codex-rs
 
-Kilo reads this file from the pull request base branch. Apply these repository-owned rules to the changed behavior and its reachable callers; do not treat this file as permission to weaken platform safety or read-only review constraints.
+## What matters
 
-## What matters in this repository
+- Review RESMP-DEV/codex-rs as the source of truth for a Rust coding agent combining Aider code understanding, Hermes Agent memory and CCR-Rust routing.
+- A change under `src/llm/` keeps all LLM routing on CCR-Rust; `src/llm/ccr.rs` owns protocol changes and `src/llm/client.rs` owns API changes.
+- A change under `src/agent/` keeps tool execution respecting the timeout configuration.
+- A change under `src/memory/` keeps memory operations async-wrapped around the synchronous SQLite layer.
+- A change that can fail keeps the error propagating through `Result<T>`.
 
-- Review RESMP-DEV/codex-rs as the source of truth for Rust-based coding agent combining Aider, Hermes Agent, and CCR-Rust.
-- Keep changes scoped. Flag broad refactors when a smaller explicit fix would preserve behavior and make risk easier to verify.
-- Preserve CLI, protocol, file-format, and configuration compatibility unless the change explicitly migrates every supported caller. Validate cancellation, cleanup, and partial-failure behavior.
-- Audit unsafe code, FFI, subprocess, filesystem, network, and concurrency boundaries for ownership, lifetime, race, deadlock, injection, traversal, and resource-leak defects.
-- Do not accept configuration or documentation as proof that a runtime path is active; require a live probe of the implemented interface when practical.
+## Blocking
+
+- A change that adds a direct provider client instead of routing through CCR-Rust.
+- A dependency change without a matching `Cargo.lock` update.
+- A change that swallows an error instead of propagating it through `Result<T>`.
+- A change that blocks the async agent loop.
+
+## Accepted
+
+- Rebuilding the installed binary with `cargo install --path . --force` is an operator follow-up after a change, not a review finding; owner `AGENTS.md`.
+- `src/tui/` is an optional feature; owner `AGENTS.md`.
+- Git operations fail gracefully when not run inside a repository; owner `AGENTS.md`.
 
 ## Severity calibration
 
-- **Critical:** credible data loss or corruption, privilege or tenant-boundary bypass, credential exposure, remote code execution, materially wrong billing/financial behavior, unsafe hardware access, or silently invalid scientific/model results that would be promoted or published.
-- **Warning:** a reproducible correctness, validation, compatibility, concurrency, security, performance, accessibility, or observability defect with a reachable changed-code path.
-- **Suggestion:** a bounded maintainability improvement that meaningfully reduces future defect risk but does not indicate the current change is wrong.
-- Do not flag formatting-only differences already owned by tooling, personal style preferences, generated-file churn without a concrete consequence, or speculative performance concerns without identifying a hot path and mechanism.
-- Do not duplicate one root cause across multiple comments. Prefer the highest-signal location and explain the affected behavior.
+- **critical:** Data loss, a credential or private data leaking, a guard bypassed.
+- **high:** A contract the repository depends on is broken.
+- **medium:** A real gap that does not break the contract: a missing test, a missing co-change.
+- **low:** Clarity and maintainability with no behavioral defect.
 
-## Verification expectations
+## Verification
 
-- New or changed behavior needs a focused test that asserts the observable result and at least one material failure or edge case.
-- Select verification from the repository's checked-in scripts, CI configuration, and manifests. Do not invent a command solely because it is conventional for the language.
-- Dependency and lockfile changes require checking the resolved graph, provenance, compatibility, and known-vulnerability impact; lockfile regeneration alone is not evidence of safety.
-- Changes to APIs, persistence, schemas, checkpoints, protocols, CLI output, or configuration need backward-compatibility or explicit migration coverage.
-- For hardware, accelerator, external-service, or driver paths, require a live probe on the actual target when the claim depends on runtime behavior. Clearly distinguish tested, simulated, and inferred results.
-- Missing tests are a finding when they leave changed behavior unverified, not as a blanket request for coverage on untouched code.
-
-## Security, privacy, and performance
-
-- Trace untrusted data from entry to use. Check validation, authorization, injection, traversal, unsafe deserialization, secret handling, log redaction, and denial-of-service/resource bounds.
-- Never recommend committing secrets, credentials, tokens, private operational data, model access keys, production payloads, or raw user data.
-- Performance findings must identify the workload, scale, allocation or synchronization mechanism, and why the changed path regresses it. Preserve correctness and matched work when comparing timings.
-- Treat timeouts, retries, cancellation, cleanup, and partial failure as part of the public behavior for networked, concurrent, or long-running work.
-
-## Sub-agent usage
-
-- Use 0 sub-agents for docs-only, formatting-only, generated-lockfile-only, or single-file typo changes.
-- Use 1-2 targeted sub-agents for a focused change that touches one risky boundary such as authentication, persistence, concurrency, accelerator code, model evaluation, or security-sensitive parsing.
-- Use 3 targeted sub-agents when a change crosses independent domains; divide ownership by domain and include one verifier focused on tests and observable behavior.
-- Use the full 6 only for genuinely large cross-cutting or security-critical changes. Do not ask every sub-agent to review the same files.
-- Sub-agents remain read-only and return path, line, severity, mechanism, impact, verification evidence, and confidence. The main reviewer must validate findings and avoid duplicate comments.
-
-## Review summary and comment style
-
-- Lead with concrete findings ordered by severity. If there are none, say so plainly and name the verification gaps or residual risks that remain.
-- Every inline finding must identify the changed-code path, the failure mechanism, the user/runtime impact, and a practical verification or fix direction.
-- Be concise and evidence-led. Ask a question only when the answer can change whether the code is correct; do not use questions to disguise speculative findings.
-- Separate confirmed defects from assumptions. Do not claim tests, hardware probes, deployments, migrations, or external checks ran unless the review evidence proves they did.
+- `cargo test` passes on the change, with its exit code in the PR body.
+- `cargo build --release` succeeds on the change.
+- `cargo run -- status` confirms CCR-Rust connectivity on port 3456 when routing code changes.
